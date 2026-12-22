@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transparansi Keuangan</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1 id="t">Transparansi Keuangan</h1><p>Data diperbarui otomatis · terakhir dicek <span id="u">-</span></p></header>
+<main>
+<section class="cards"><div class="card"><small>Saldo Saat Ini</small><b id="sa">-</b></div><div class="card in"><small>Total Debit (Masuk)</small><b id="di">-</b></div><div class="card out"><small>Total Kredit (Keluar)</small><b id="ko">-</b></div></section>
+<section class="box"><h2>Rincian Transaksi</h2>
+<div class="filters"><input type="month" id="fb"><select id="fk"></select><select id="ft"><option value="">Debit &amp; Kredit</option><option value="masuk">Debit (Masuk)</option><option value="keluar">Kredit (Keluar)</option></select><button class="ghost" onclick="$('fb').value='';$('fk').value='';$('ft').value='';draw()">Reset</button></div>
+<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody id="b"></tbody></table></div></section>
+</main><footer>Laporan keuangan terbuka untuk umum</footer>
+<script src="common.js"></script>
+<script>
+let D;
+async function load(){
+  try{D=await (await fetch('/api/data',{cache:'no-store'})).json()}catch(e){return}
+  if(!D.tx)return;
+  $('t').textContent=D.title;document.title=D.title;
+  const cur=$('fk').value,ks=[...new Set([...D.cats.masuk,...D.cats.keluar,...D.tx.map(x=>x.cat)])];
+  $('fk').innerHTML='<option value="">Semua kategori</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');$('fk').value=cur;
+  draw();$('u').textContent=new Date().toLocaleTimeString('id-ID');
+}
+function draw(){
+  const s=t=>D.tx.filter(x=>x.type==t).reduce((a,x)=>a+x.amt,0),i=s('masuk'),o=s('keluar');
+  $('di').textContent=rp(i);$('ko').textContent=rp(o);$('sa').textContent=rp(i-o);$('sa').className=i-o<0?'neg':'pos';
+  const b=$('fb').value,k=$('fk').value,t=$('ft').value;
+  const r=D.tx.filter(x=>(!b||x.date.startsWith(b))&&(!k||x.cat==k)&&(!t||x.type==t)).sort((a,c)=>c.date.localeCompare(a.date));
+  $('b').innerHTML=r.map(x=>`<tr><td>${tgl(x.date)}</td><td>${esc(x.desc||'-')}</td><td>${esc(x.cat)}</td><td class="n pos">${x.type=='masuk'?rp(x.amt):''}</td><td class="n neg">${x.type=='keluar'?rp(x.amt):''}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+}
+['fb','fk','ft'].forEach(i=>$(i).onchange=draw);
+load();setInterval(load,15000);
+</script></body></html>

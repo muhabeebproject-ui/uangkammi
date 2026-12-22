@@ -1,0 +1,49 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CMS Keuangan</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>CMS Keuangan</h1><p>Panel admin · <a href="/">lihat halaman publik</a></p></header>
+<main>
+<section class="box" id="lg" style="max-width:380px;margin:30px auto"><h2>Masuk Admin</h2><div class="row"><input type="password" id="pw" placeholder="Password CMS" onkeydown="if(event.key=='Enter')login()"><button onclick="login()">Masuk</button></div><span class="err" id="er"></span></section>
+<div id="ad" hidden>
+<section class="box"><h2 id="fh">Tambah Transaksi</h2>
+<div class="row"><input type="date" id="tg"><select id="tp" onchange="opts()"><option value="masuk">Debit (Masuk)</option><option value="keluar">Kredit (Keluar)</option></select><select id="kt"></select></div>
+<div class="row"><input id="ds" placeholder="Keterangan" style="flex:1;min-width:200px"><input type="number" id="nm" placeholder="Nominal (Rp)" min="1"></div>
+<div class="row"><button onclick="submit()">Simpan</button><button class="ghost" onclick="reset()">Batal</button><button class="ghost" onclick="logout()" style="margin-left:auto">Keluar</button><span class="ok" id="ok"></span></div></section>
+<section class="box"><h2>Pengaturan</h2><div class="row"><input id="jd" placeholder="Judul halaman publik" style="flex:1"><button onclick="D.title=$('jd').value.trim()||D.title;save()">Simpan Judul</button></div>
+<div class="grid2"><div><b class="pos">Kategori Debit</b><div id="cm"></div><div class="row"><input id="ncmasuk" placeholder="Kategori baru"><button onclick="addCat('masuk')">+</button></div></div>
+<div><b class="neg">Kategori Kredit</b><div id="ck"></div><div class="row"><input id="nckeluar" placeholder="Kategori baru"><button class="red" onclick="addCat('keluar')">+</button></div></div></div></section>
+<section class="box"><h2>Daftar Transaksi</h2><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="n">Debit</th><th class="n">Kredit</th><th></th></tr></thead><tbody id="b"></tbody></table></div></section>
+</div></main>
+<script src="common.js"></script>
+<script>
+let D,T=sessionStorage.getItem('tk'),E=null;
+function show(){$('lg').hidden=!!T;$('ad').hidden=!T}
+async function login(){
+  const r=await fetch('/api/login',{method:'POST',body:JSON.stringify({password:$('pw').value})}),j=await r.json();
+  if(j.token){T=j.token;sessionStorage.setItem('tk',T);$('pw').value='';init()}else $('er').textContent=j.error||'Gagal masuk';
+}
+function logout(){sessionStorage.removeItem('tk');T=null;show()}
+async function init(){show();if(!T)return;D=await (await fetch('/api/data',{cache:'no-store'})).json();$('tg').value=new Date().toISOString().slice(0,10);render()}
+async function save(){
+  const r=await fetch('/api/data',{method:'PUT',headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:JSON.stringify(D)});
+  if(r.status==401){logout();return}
+  $('ok').textContent=r.ok?'Tersimpan '+new Date().toLocaleTimeString('id-ID'):'Gagal menyimpan';render();
+}
+function opts(){$('kt').innerHTML=D.cats[$('tp').value].map(k=>`<option>${esc(k)}</option>`).join('')}
+function render(){
+  $('jd').value=D.title;opts();
+  const chips=tp=>D.cats[tp].map((k,i)=>`<span class="chip">${esc(k)} <i onclick="delCat('${tp}',${i})">×</i></span>`).join('');
+  $('cm').innerHTML=chips('masuk');$('ck').innerHTML=chips('keluar');
+  $('b').innerHTML=[...D.tx].sort((a,c)=>c.date.localeCompare(a.date)).map(x=>`<tr><td>${tgl(x.date)}</td><td>${esc(x.desc||'-')}</td><td>${esc(x.cat)}</td><td class="n pos">${x.type=='masuk'?rp(x.amt):''}</td><td class="n neg">${x.type=='keluar'?rp(x.amt):''}</td><td class="n"><button class="ghost" onclick="edit('${x.id}')">Edit</button> <button class="red" onclick="del('${x.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6">Belum ada transaksi.</td></tr>';
+}
+function reset(){E=null;$('fh').textContent='Tambah Transaksi';$('ds').value='';$('nm').value=''}
+function submit(){
+  const x={id:E||crypto.randomUUID(),date:$('tg').value,type:$('tp').value,cat:$('kt').value,desc:$('ds').value.trim(),amt:+$('nm').value};
+  if(!x.date||!(x.amt>0))return alert('Isi tanggal dan nominal dengan benar');
+  if(E)D.tx=D.tx.map(t=>t.id==E?x:t);else D.tx.push(x);
+  reset();save();
+}
+function edit(id){const t=D.tx.find(t=>t.id==id);E=id;$('fh').textContent='Edit Transaksi';$('tg').value=t.date;$('tp').value=t.type;opts();if(!D.cats[t.type].includes(t.cat))$('kt').insertAdjacentHTML('beforeend',`<option>${esc(t.cat)}</option>`);$('kt').value=t.cat;$('ds').value=t.desc;$('nm').value=t.amt;scrollTo(0,0)}
+function del(id){if(confirm('Hapus transaksi ini?')){D.tx=D.tx.filter(t=>t.id!=id);save()}}
+function addCat(tp){const v=$('nc'+tp).value.trim();if(v&&!D.cats[tp].includes(v)){D.cats[tp].push(v);$('nc'+tp).value='';save()}}
+function delCat(tp,i){D.cats[tp].splice(i,1);save()}
+init();
+</script></body></html>
