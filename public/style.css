@@ -34,3 +34,10 @@ footer{text-align:center;color:var(--mute);padding:28px;font-size:.82rem}.err{co
 .brand{display:flex;align-items:center;gap:16px}
 .logo{width:120px;height:120px;object-fit:contain;padding:6px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 6px 20px rgba(0,60,25,.10);backdrop-filter:blur(14px)}
 @media(max-width:560px){.logo{width:96px;height:96px}}
+.card.saldo{grid-column:1/-1;background:linear-gradient(135deg,rgba(0,122,51,.94),rgba(0,83,31,.94));border-color:rgba(255,255,255,.35);padding:28px 24px;box-shadow:0 14px 38px rgba(0,122,51,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.card.saldo::before{width:56px;background:var(--gold)}
+.card.saldo small{color:rgba(255,255,255,.88);font-size:.85rem}
+.card.saldo small::after{content:"";display:inline-block;width:8px;height:8px;margin-left:10px;border-radius:50%;background:#7CFFA5;box-shadow:0 0 0 0 rgba(124,255,165,.7);animation:live 1.8s infinite}
+.card.saldo b{color:#fff;font-size:clamp(2.1rem,7vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+.card.saldo.minus{background:linear-gradient(135deg,rgba(211,47,47,.95),rgba(159,31,31,.95));box-shadow:0 14px 38px rgba(211,47,47,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+@keyframes live{70%{box-shadow:0 0 0 9px rgba(124,255,165,0)}100%{box-shadow:0 0 0 0 rgba(124,255,165,0)}}
