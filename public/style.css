@@ -31,3 +31,6 @@ td{padding:13px 10px;border-bottom:1px solid var(--line);font-size:.93rem}tr:las
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 footer{text-align:center;color:var(--mute);padding:28px;font-size:.82rem}.err{color:var(--r)}.ok{color:var(--g);font-size:.85rem}
 @media(max-width:560px){header{padding-top:30px}.card,.box{padding:16px;border-radius:18px}}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{width:60px;height:60px;object-fit:contain;padding:6px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 6px 20px rgba(0,60,25,.10);backdrop-filter:blur(14px)}
+@media(max-width:560px){.logo{width:48px;height:48px}}
