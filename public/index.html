@@ -20,6 +20,16 @@
 <script src="common.js"></script>
 <script>
 let D;
+const MID=1500000; // patokan nilai tengah (ganti sesuai kebutuhan)
+function warna(v){
+  const t=Math.max(0,Math.min(1,v/(MID*2)));
+  const S=[[0,[0,65,50]],[.5,[40,85,42]],[1,[145,100,24]]];
+  let a=S[0],b=S[1];if(t>.5){a=S[1];b=S[2]}
+  const k=(t-a[0])/(b[0]-a[0]),c=a[1].map((x,j)=>x+(b[1][j]-x)*k),el=$('cs').style;
+  el.setProperty('--c1',`hsl(${c[0]} ${c[1]}% ${c[2]}%)`);
+  el.setProperty('--c2',`hsl(${c[0]} ${c[1]}% ${Math.max(c[2]-8,12)}%)`);
+  el.setProperty('--sh',`hsla(${c[0]} ${c[1]}% ${c[2]}% / .38)`);
+}
 async function load(){
   try{D=await (await fetch('/api/data',{cache:'no-store'})).json()}catch(e){return}
   if(!D.tx)return;
@@ -30,7 +40,7 @@ async function load(){
 }
 function draw(){
   const s=t=>D.tx.filter(x=>x.type==t).reduce((a,x)=>a+x.amt,0),i=s('masuk'),o=s('keluar');
-  $('di').textContent=rp(i);$('ko').textContent=rp(o);$('sa').textContent=rp(i-o);$('cs').classList.toggle('minus',i-o<0);
+  $('di').textContent=rp(i);$('ko').textContent=rp(o);$('sa').textContent=rp(i-o);warna(i-o);
   const b=$('fb').value,k=$('fk').value,t=$('ft').value;
   const r=D.tx.filter(x=>(!b||x.date.startsWith(b))&&(!k||x.cat==k)&&(!t||x.type==t)).sort((a,c)=>c.date.localeCompare(a.date));
   $('b').innerHTML=r.map(x=>`<tr><td>${tgl(x.date)}</td><td>${esc(x.desc||'-')}</td><td>${esc(x.cat)}</td><td class="n pos">${x.type=='masuk'?rp(x.amt):''}</td><td class="n neg">${x.type=='keluar'?rp(x.amt):''}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi.</td></tr>';
